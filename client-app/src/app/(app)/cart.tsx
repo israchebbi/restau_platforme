@@ -106,11 +106,9 @@ export default function Cart() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Button
+                <Button
           title={`Continue · ${formatPrice(total)}`}
-          onPress={() =>
-            Alert.alert("Checkout", "The checkout screen comes in the next step.")
-          }
+          onPress={() => router.push("/checkout")}
         />
       </View>
     </SafeAreaView>

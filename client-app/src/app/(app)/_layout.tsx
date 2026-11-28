@@ -11,6 +11,7 @@ export default function AppLayout() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="restaurant/[id]" />
       <Stack.Screen name="cart" />
+      <Stack.Screen name="checkout" />
     </Stack>
   );
 }

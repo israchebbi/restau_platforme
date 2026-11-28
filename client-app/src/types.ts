@@ -42,3 +42,11 @@ export interface Category {
 export interface RestaurantMenu extends Restaurant {
   categories: Category[];
 }
+
+export type PaymentMode = "CASH" | "ONLINE";
+
+export interface PlacedOrder {
+  id: number;
+  total: number;
+  paymentMode: PaymentMode;
+}
