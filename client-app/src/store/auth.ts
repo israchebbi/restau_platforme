@@ -2,6 +2,7 @@ import { create } from "zustand";
 import * as SecureStore from "expo-secure-store";
 import { api, setAuthToken, setUnauthorizedHandler } from "../api/client";
 import type { AuthResponse, User } from "../types";
+import { useCartStore } from "./cart";
 
 const TOKEN_KEY = "token";
 const USER_KEY = "user";
@@ -72,6 +73,7 @@ export const useAuthStore = create<AuthState>((set) => {
     },
 
     logout: async () => {
+      useCartStore.getState().clear();
       setAuthToken(null);
       set({ user: null, token: null });
       await SecureStore.deleteItemAsync(TOKEN_KEY);

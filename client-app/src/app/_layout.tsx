@@ -10,7 +10,6 @@ const queryClient = new QueryClient();
 
 export default function RootLayout() {
   const ready = useAuthStore((state) => state.ready);
-  const isLoggedIn = useAuthStore((state) => state.token !== null);
   const hydrate = useAuthStore((state) => state.hydrate);
 
   useEffect(() => {
@@ -36,15 +35,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" />
-            <Stack.Protected guard={isLoggedIn}>
-              <Stack.Screen name="(app)" />
-            </Stack.Protected>
-            <Stack.Protected guard={!isLoggedIn}>
-              <Stack.Screen name="(auth)" />
-            </Stack.Protected>
-      </Stack>
+      <Stack screenOptions={{ headerShown: false }} />
     </QueryClientProvider>
   );
 }
