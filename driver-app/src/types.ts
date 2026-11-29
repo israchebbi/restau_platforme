@@ -12,3 +12,13 @@ export interface AuthResponse {
   user: User;
   token: string;
 }
+export type DriverStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface DriverProfile {
+  id: number;
+  userId: number;
+  available: boolean;
+  vehicle: string | null;
+  status: DriverStatus;
+  user: { id: number; name: string; email: string; phone: string };
+}
