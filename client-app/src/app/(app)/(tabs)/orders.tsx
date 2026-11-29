@@ -16,6 +16,7 @@ import { useOrders } from "../../../hooks/useOrders";
 import { isActive } from "../../../lib/status";
 import { useLiveStore } from "../../../store/live";
 import { colors } from "../../../theme";
+import Skeleton from "../../../components/Skeleton";
 
 export default function Orders() {
   const router = useRouter();
@@ -44,8 +45,10 @@ export default function Orders() {
       </View>
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+        <View style={styles.skeletons}>
+          {[0, 1, 2, 3].map((index) => (
+            <Skeleton key={index} height={100} radius={16} />
+          ))}
         </View>
       ) : showError ? (
         <View style={styles.center}>
@@ -127,4 +130,5 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 20, fontWeight: "700", color: colors.text },
   emptyText: { fontSize: 15, color: colors.muted, textAlign: "center" },
   action: { width: 200, marginTop: 12 },
+    skeletons: { padding: 20, gap: 12 },
 });

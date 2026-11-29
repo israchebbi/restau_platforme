@@ -20,6 +20,7 @@ interface AuthState {
   token: string | null;
   ready: boolean; // true once the stored session has been read
   hydrate: () => Promise<void>;
+  updateUser: (user: User) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
@@ -80,6 +81,10 @@ export const useAuthStore = create<AuthState>((set) => {
       set({ user: null, token: null });
       await SecureStore.deleteItemAsync(TOKEN_KEY);
       await SecureStore.deleteItemAsync(USER_KEY);
+    },
+    updateUser: async (user) => {
+      await SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));
+      set({ user });
     },
   };
 });

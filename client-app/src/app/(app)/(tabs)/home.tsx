@@ -18,6 +18,7 @@ import { useRestaurants } from "../../../hooks/useRestaurants";
 import { getErrorMessage } from "../../../api/client";
 import { useAuthStore } from "../../../store/auth";
 import { colors } from "../../../theme";
+import Skeleton from "../../../components/Skeleton";
 
 export default function Home() {
   const router = useRouter();
@@ -86,8 +87,10 @@ export default function Home() {
       )}
 
       {isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+        <View style={styles.skeletons}>
+          {[0, 1, 2, 3].map((index) => (
+            <Skeleton key={index} height={100} radius={16} />
+          ))}
         </View>
       ) : showError ? (
         <View style={styles.center}>
@@ -164,4 +167,5 @@ const styles = StyleSheet.create({
   errorText: { color: colors.danger, fontSize: 15, textAlign: "center" },
   retry: { width: 160 },
   empty: { textAlign: "center", color: colors.muted, marginTop: 40, fontSize: 15 },
+  skeletons: { padding: 20, gap: 12 },
 });
