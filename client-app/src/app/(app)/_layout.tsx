@@ -1,8 +1,10 @@
 import { Redirect, Stack } from "expo-router";
+import { useOrderEvents } from "../../hooks/useOrderEvents";
 import { useAuthStore } from "../../store/auth";
 
 export default function AppLayout() {
   const isLoggedIn = useAuthStore((state) => state.token !== null);
+  useOrderEvents();
 
   if (!isLoggedIn) return <Redirect href="/login" />;
 
@@ -12,6 +14,7 @@ export default function AppLayout() {
       <Stack.Screen name="restaurant/[id]" />
       <Stack.Screen name="cart" />
       <Stack.Screen name="checkout" />
+      <Stack.Screen name="order/[id]" />
     </Stack>
   );
 }

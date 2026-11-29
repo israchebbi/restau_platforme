@@ -50,3 +50,40 @@ export interface PlacedOrder {
   total: number;
   paymentMode: PaymentMode;
 }
+export type OrderStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "PREPARING"
+  | "READY"
+  | "ACCEPTED"
+  | "PICKED_UP"
+  | "DELIVERING"
+  | "DELIVERED"
+  | "CANCELLED";
+
+export interface OrderItem {
+  id: number;
+  quantity: number;
+  price: number;
+  dish: { name: string };
+}
+
+export interface Order {
+  id: number;
+  status: OrderStatus;
+  paymentMode: PaymentMode;
+  total: number;
+  deliveryFee: number;
+  address: string;
+  createdAt: string;
+  items: OrderItem[];
+  restaurant: { id: number; name: string; address: string };
+  payment: { status: "PENDING" | "PAID" | "FAILED" } | null;
+}
+
+export interface OrderDetail extends Order {
+  driver: {
+    vehicle: string | null;
+    user: { name: string; phone: string };
+  } | null;
+}
