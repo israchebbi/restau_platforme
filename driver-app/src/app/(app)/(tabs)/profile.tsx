@@ -1,6 +1,8 @@
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Constants from "expo-constants";
 import Button from "../../../components/Button";
+import { api } from "../../../api/client";
 import { useDriverProfile } from "../../../hooks/useDriverProfile";
 import { useAuthStore } from "../../../store/auth";
 import { colors } from "../../../theme";
@@ -18,11 +20,22 @@ export default function Profile() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const { data: driver } = useDriverProfile();
+  const version = Constants.expoConfig?.version ?? "1.0.0";
+
+  async function signOut() {
+    // Go offline first, so no order is offered to a driver who left
+    try {
+      await api.patch("/api/drivers/me/availability", { available: false });
+    } catch {
+      // signing out anyway
+    }
+    await logout();
+  }
 
   function confirmLogout() {
-    Alert.alert("Sign out", "Do you want to sign out?", [
+    Alert.alert("Sign out", "You will go offline and stop receiving orders.", [
       { text: "Cancel", style: "cancel" },
-      { text: "Sign out", style: "destructive", onPress: () => void logout() },
+      { text: "Sign out", style: "destructive", onPress: () => void signOut() },
     ]);
   }
 
@@ -31,9 +44,7 @@ export default function Profile() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {user?.name.charAt(0).toUpperCase()}
-            </Text>
+            <Text style={styles.avatarText}>{user?.name.charAt(0).toUpperCase()}</Text>
           </View>
           <Text style={styles.name}>{user?.name}</Text>
           <View style={styles.badge}>
@@ -47,9 +58,13 @@ export default function Profile() {
           <InfoRow label="Phone" value={user?.phone ?? "—"} />
           <View style={styles.divider} />
           <InfoRow label="Vehicle" value={driver?.vehicle ?? "—"} />
+          <View style={styles.divider} />
+          <InfoRow label="Status" value={driver?.available ? "Online" : "Offline"} />
         </View>
 
         <Button title="Sign out" variant="outline" onPress={confirmLogout} />
+
+        <Text style={styles.version}>Restaurant Driver · version {version}</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -82,4 +97,5 @@ const styles = StyleSheet.create({
   infoLabel: { fontSize: 15, color: colors.muted },
   infoValue: { fontSize: 15, color: colors.text, flexShrink: 1, textAlign: "right" },
   divider: { height: 1, backgroundColor: colors.border, marginLeft: 16 },
+  version: { textAlign: "center", fontSize: 12, color: colors.muted },
 });

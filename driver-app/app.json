@@ -24,6 +24,12 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      [
+        "expo-location",
+          {
+            "locationWhenInUsePermission": "Allow Restaurant Driver to use your location to show nearby orders and share your position during deliveries."
+        }
+      ],
       "expo-router",
       [
         "expo-splash-screen",

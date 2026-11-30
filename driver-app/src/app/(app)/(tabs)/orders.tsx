@@ -27,6 +27,7 @@ import { isActiveStatus } from "../../../lib/status";
 import { useLiveStore } from "../../../store/live";
 import { useLocationStore } from "../../../store/location";
 import { colors } from "../../../theme";
+import Skeleton from "../../../components/Skeleton";
 
 export default function Orders() {
   const router = useRouter();
@@ -172,8 +173,9 @@ export default function Orders() {
           </Text>
         </View>
       ) : isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+        <View style={styles.skeletons}>
+          <Skeleton height={170} radius={16} />
+          <Skeleton height={170} radius={16} />
         </View>
       ) : showError ? (
         <View style={styles.center}>
@@ -282,4 +284,5 @@ const styles = StyleSheet.create({
   emptyTitle: { fontSize: 18, fontWeight: "700", color: colors.text, textAlign: "center" },
   emptyText: { fontSize: 14, color: colors.muted, textAlign: "center" },
   action: { width: 160, marginTop: 8 },
+  skeletons: { padding: 20, gap: 12 },
 });

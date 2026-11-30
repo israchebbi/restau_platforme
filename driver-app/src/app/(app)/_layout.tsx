@@ -8,10 +8,12 @@ import { useDriverProfile } from "../../hooks/useDriverProfile";
 import { useAuthStore } from "../../store/auth";
 import { colors } from "../../theme";
 import { useOrderEvents } from "../../hooks/useOrderEvents";
+import { useDriverTracking } from "../../hooks/useDriverTracking";
 
 // Rendered only for approved drivers: it keeps the live connection open
 function ApprovedApp() {
   useOrderEvents();
+  useDriverTracking();
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="delivery/[id]" />
