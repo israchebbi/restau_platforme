@@ -7,7 +7,17 @@ import { getErrorMessage } from "../../api/client";
 import { useDriverProfile } from "../../hooks/useDriverProfile";
 import { useAuthStore } from "../../store/auth";
 import { colors } from "../../theme";
+import { useOrderEvents } from "../../hooks/useOrderEvents";
 
+// Rendered only for approved drivers: it keeps the live connection open
+function ApprovedApp() {
+  useOrderEvents();
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" />
+    </Stack>
+  );
+}
 function DriverGate() {
   const logout = useAuthStore((state) => state.logout);
   const { data, isLoading, isRefetching, error, refetch } = useDriverProfile();
@@ -62,11 +72,7 @@ function DriverGate() {
     );
   }
 
-  return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-    </Stack>
-  );
+    return <ApprovedApp />;
 }
 
 export default function AppLayout() {

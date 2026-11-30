@@ -22,3 +22,18 @@ export interface DriverProfile {
   status: DriverStatus;
   user: { id: number; name: string; email: string; phone: string };
 }
+export type PaymentMode = "CASH" | "ONLINE";
+
+export interface AvailableOrder {
+  id: number;
+  total: number;
+  deliveryFee: number;
+  paymentMode: PaymentMode;
+  createdAt: string;
+  restaurant: {
+    name: string;
+    address: string;
+    latitude: number;
+    longitude: number;
+  };
+}
