@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Switch,
@@ -10,19 +11,25 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import axios from "axios";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import AvailableOrderCard from "../../../components/AvailableOrderCard";
 import Button from "../../../components/Button";
 import { api, getErrorMessage } from "../../../api/client";
 import { useAvailableOrders } from "../../../hooks/useAvailableOrders";
+import { useMyDeliveries } from "../../../hooks/useDeliveries";
 import { useDriverProfile } from "../../../hooks/useDriverProfile";
 import { distanceKm } from "../../../lib/geo";
 import { refreshPosition } from "../../../lib/position";
+import { isActiveStatus } from "../../../lib/status";
 import { useLiveStore } from "../../../store/live";
 import { useLocationStore } from "../../../store/location";
 import { colors } from "../../../theme";
 
 export default function Orders() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const connected = useLiveStore((state) => state.connected);
   const coords = useLocationStore((state) => state.coords);
@@ -31,6 +38,9 @@ export default function Orders() {
   const online = driver?.available === true;
   const { data, isLoading, isRefetching, error, refetch } =
     useAvailableOrders(online);
+
+  const { data: deliveries } = useMyDeliveries();
+  const activeDelivery = (deliveries ?? []).find((d) => isActiveStatus(d.status));
 
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState("");
@@ -47,6 +57,42 @@ export default function Orders() {
     });
   }, [data, coords]);
 
+  const accept = useMutation({
+    mutationFn: (id: number) => api.post(`/api/orders/${id}/accept`),
+    onSuccess: (_response, id) => {
+      void queryClient.invalidateQueries({ queryKey: ["available-orders"] });
+      void queryClient.invalidateQueries({ queryKey: ["my-deliveries"] });
+      router.push(`/delivery/${id}`);
+    },
+    onError: (err) => {
+      // 409 means another driver accepted the order first
+      const taken = axios.isAxiosError(err) && err.response?.status === 409;
+      Alert.alert(
+        taken ? "Too late" : "Could not accept",
+        taken ? "Another driver just took this order." : getErrorMessage(err)
+      );
+      void queryClient.invalidateQueries({ queryKey: ["available-orders"] });
+    },
+  });
+
+  function handleAccept(orderId: number) {
+    if (activeDelivery) {
+      Alert.alert(
+        "Finish your current delivery first",
+        "You already have a delivery in progress.",
+        [
+          { text: "Not now", style: "cancel" },
+          {
+            text: "Open it",
+            onPress: () => router.push(`/delivery/${activeDelivery.id}`),
+          },
+        ]
+      );
+      return;
+    }
+    accept.mutate(orderId);
+  }
+
   async function toggle(next: boolean) {
     setSwitching(true);
     setSwitchError("");
@@ -59,10 +105,6 @@ export default function Orders() {
     } finally {
       setSwitching(false);
     }
-  }
-
-  function handleAccept() {
-    Alert.alert("Accept order", "Accepting orders comes in the next step.");
   }
 
   const showError = error !== null && data === undefined;
@@ -79,6 +121,22 @@ export default function Orders() {
           </Text>
         </View>
       </View>
+
+      {activeDelivery && (
+        <Pressable
+          style={styles.banner}
+          onPress={() => router.push(`/delivery/${activeDelivery.id}`)}
+        >
+          <Ionicons name="bicycle-outline" size={22} color="#ffffff" />
+          <View style={styles.bannerInfo}>
+            <Text style={styles.bannerTitle}>Delivery in progress</Text>
+            <Text style={styles.bannerText} numberOfLines={1}>
+              {activeDelivery.restaurant.name} · tap to open
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#ffffff" />
+        </Pressable>
+      )}
 
       <View style={[styles.status, online && styles.statusOnline]}>
         <View style={styles.statusInfo}>
@@ -153,7 +211,8 @@ export default function Orders() {
             <AvailableOrderCard
               order={item.order}
               distance={item.distance}
-              onAccept={handleAccept}
+              accepting={accept.isPending && accept.variables === item.order.id}
+              onAccept={() => handleAccept(item.order.id)}
             />
           )}
         />
@@ -179,6 +238,19 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 12, fontWeight: "600" },
   pillTextLive: { color: "#047857" },
   pillTextOffline: { color: colors.muted },
+  banner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: colors.primary,
+    borderRadius: 16,
+    marginHorizontal: 20,
+    marginBottom: 8,
+    padding: 14,
+  },
+  bannerInfo: { flex: 1, gap: 2 },
+  bannerTitle: { color: "#ffffff", fontSize: 16, fontWeight: "700" },
+  bannerText: { color: "#d1fae5", fontSize: 13 },
   status: {
     flexDirection: "row",
     alignItems: "center",

@@ -9,10 +9,12 @@ import type { AvailableOrder } from "../types";
 export default function AvailableOrderCard({
   order,
   distance,
+  accepting = false,
   onAccept,
 }: {
   order: AvailableOrder;
   distance: number | null;
+  accepting?: boolean;
   onAccept: () => void;
 }) {
   const cash = order.paymentMode === "CASH";
@@ -52,7 +54,7 @@ export default function AvailableOrderCard({
         </View>
       </View>
 
-      <Button title="Accept order" onPress={onAccept} />
+      <Button title="Accept order" onPress={onAccept} loading={accepting} />
     </View>
   );
 }

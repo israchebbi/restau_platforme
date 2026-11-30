@@ -14,6 +14,7 @@ function ApprovedApp() {
   useOrderEvents();
   return (
     <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="delivery/[id]" />
       <Stack.Screen name="(tabs)" />
     </Stack>
   );
